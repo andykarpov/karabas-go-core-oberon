@@ -1,7 +1,10 @@
 // The disk image on the kg_l2_img block port of a model (sdc_rd / sdc_wr / sdc_sector / sdc_busy /
 // sdc_done / sdc_byte_*), as kg_l2_img does it: a request is taken with busy, a read streams 512 bytes
-// (one a clock), a write reads them (sdc_byte_out_data two clocks after sdc_byte_addr), done ends it.
-// step() before each rising edge of the clock of the port.
+// (one a clock), a write reads them, done ends it. step() before each rising edge of the clock of the port.
+// The write as kg_l2_img with OUT_LATENCY 2: its sdc_byte_addr is a register (here: the value set at
+// step k is the one a register shows after edge k-1) and it takes sdc_byte_out_data in the clock that
+// ends with edge c+2, c the edge that loaded the address: the byte of the address set at step k is read
+// at step k+1.
 #pragma once
 #include <cstdio>
 #include <cstring>
@@ -46,8 +49,8 @@ struct SdHost {
 			break;
 		case WR:
 			if (bpos < 512) t->sdc_byte_addr = bpos;
-			if (bpos >= 2) wbuf[bpos - 2] = t->sdc_byte_out_data;
-			if (++bpos == 514) {
+			if (bpos >= 1) wbuf[bpos - 1] = t->sdc_byte_out_data;
+			if (++bpos == 513) {
 				size_t o = (size_t)bsec * 512;
 				if (disk.size() < o + 512) disk.resize(o + 512, 0);
 				memcpy(&disk[o], wbuf, 512);

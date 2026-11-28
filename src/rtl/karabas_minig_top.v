@@ -12,7 +12,8 @@
  Memory: the 1 MB of Oberon in the SRAM (obe_sram: 16-bit halfwords, the clock enable of the CPU).
  Video: obe_video (the frame at 0E7F00H, white on black or inverted), the OSD of link v2 over it, HDMI.
  Disk: obe_sd (an SD card at the SPI register level) on slot 0 of the file mounter: a .dsk file of /oberon (the
- file system from block 0, as the images of oberon-risc-emu).
+ file system from block 0, as the images of oberon-risc-emu). The CPU waits in a cold reset until the
+ firmware mounts it; every mount is a cold start.
  Keyboard / mouse: the PS/2 set 2 bytes (PS2_KIND 0) and the mouse reports of kg_mcu2 (obe_input).
  RS-232 of Oberon (PCLink): port 0 of kg_mcu2 (the USB serial).
  The base set of the board: the ADC (PCM1808: the line in and the SAM2695) -> PCM5102 and HDMI (48 kHz),
@@ -285,9 +286,16 @@ wire sw_reset = sw[0*8];
 wire sw_cold = sw[1*8];
 wire sw_inverse = sw[2*8];
 
-// the disk image: mounted when the image of slot 0 is not empty
+// the disk image: mounted when the image of slot 0 is not empty. The firmware mounts it after the core
+// has started: until then the CPU is held in a cold reset (BootLoad would read an empty card), and every
+// mount (another image chosen in the OSD too) is a cold start with the new disk.
 reg sd_mounted = 1'b0;
-always @(posedge clk_mem) if (sdc_img_mounted[0]) sd_mounted <= sdc_img_size != 64'd0;
+reg [3:0] mnt_rst = 4'd0;
+always @(posedge clk_mem) begin
+	if (sdc_img_mounted[0]) begin sd_mounted <= sdc_img_size != 64'd0; mnt_rst <= 4'd15; end
+	else if (mnt_rst != 4'd0) mnt_rst <= mnt_rst - 4'd1;
+end
+wire disk_hold = ~sd_mounted | (mnt_rst != 4'd0);
 
 // RS-232 of Oberon: one byte from the host held until Oberon reads it (PORT_OUT_READY low meanwhile)
 reg [7:0] rx_byte = 8'd0;
@@ -309,7 +317,8 @@ generate
 	end
 endgenerate
 
-wire reset = areset | sw_reset | sw_cold;
+wire reset = areset | sw_reset | sw_cold | disk_hold;
+wire cold = sw_cold | disk_hold;
 wire kbd_wr;
 wire [7:0] kbd_data, leds;
 wire [9:0] ms_x, ms_y;
@@ -326,7 +335,7 @@ wire [20:0] vid_adr;
 wire [5:0] vid_wa;
 wire [15:0] vid_wd;
 
-obe_soc #(.CLK_KHZ(92857)) soc (.clk(clk_mem), .ce(ce), .reset(reset), .cold(sw_cold),
+obe_soc #(.CLK_KHZ(92857)) soc (.clk(clk_mem), .ce(ce), .reset(reset), .cold(cold),
 	.adr(adr), .rd(rd), .wr(wr), .ben(ben), .outbus(outbus), .ram_q(ram_q), .mem_need(mem_need),
 	.swi(8'd0), .btn(4'd0), .leds(leds),
 	.kbd_wr(kbd_wr), .kbd_data(kbd_data), .ms_x(ms_x), .ms_y(ms_y), .ms_btn(ms_btn),
@@ -346,8 +355,10 @@ obe_sram sram (.clk(clk_mem), .reset(reset),
 
 // ------------------------------------------------------------------ video
 
-wire inverse_65;
+wire inverse_65, show_65;
 kg_sync #(.W(1), .STAGES(2)) sync_inv (.clk(clk_65), .d(sw_inverse), .q(inverse_65));
+// no disk: black (the SRAM holds noise until Oberon draws)
+kg_sync #(.W(1), .STAGES(2)) sync_show (.clk(clk_65), .d(sd_mounted), .q(show_65));
 
 wire vid_pix, vid_hs, vid_vs, vid_de;
 obe_video video (.clk_pix(clk_65), .inv(inverse_65), .clk(clk_mem),
@@ -363,7 +374,7 @@ kg_l2_osd_overlay osd (
 	.osd_pw(osd_pw), .osd_ph(osd_ph), .osd_place(osd_place), .osd_zoom(osd_zoom),
 	.icon_on(8'd0), .icon_act(8'd0),
 	.clk(clk_65),
-	.rgb_i({ 24{vid_pix} }), .hs_i(vid_hs), .vs_i(vid_vs), .de_i(vid_de),
+	.rgb_i({ 24{vid_pix & show_65} }), .hs_i(vid_hs), .vs_i(vid_vs), .de_i(vid_de),
 	.rgb_o(osd_rgb), .hs_o(osd_hs), .vs_o(osd_vs), .de_o(osd_de)
 );
 

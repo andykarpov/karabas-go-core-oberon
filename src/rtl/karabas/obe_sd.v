@@ -18,7 +18,8 @@
    512 bytes and two CRC bytes FF.
  - write: after CMD24 the host sends FE, 512 bytes, 2 CRC bytes; the card answers 05 (accepted) and
    then 00 (busy) to the selected card until sdc_done of the write (sdc_wr held until sdc_busy);
-   sdc_byte_out_data is the byte at sdc_byte_addr two clocks later (kg_l2_img OUT_LATENCY 2).
+   sdc_byte_out_data is the byte of sdc_byte_addr a clock after it (a register: kg_l2_img OUT_LATENCY 2,
+   counted from the clock that loads its address register).
  sel = spiCtrl[0] (card 0 selected): not selected, the card answers FF and a command half sent is
  dropped.
 */
@@ -45,7 +46,7 @@ module obe_sd #(
 	input wire sdc_byte_in_strobe,
 	input wire [8:0] sdc_byte_addr,
 	input wire [7:0] sdc_byte_in_data,
-	output reg [7:0] sdc_byte_out_data = 8'd0
+	output wire [7:0] sdc_byte_out_data
 );
 
 localparam S_CMD = 3'd0, S_RD = 3'd1, S_WTOK = 3'd2, S_WDAT = 3'd3;
@@ -77,8 +78,8 @@ always @(posedge clk) begin
 	if (sdc_byte_in_strobe) buffer[sdc_byte_addr] <= sdc_byte_in_data;
 	else if (hw_we) buffer[hw_a] <= hw_d;
 	out_q <= buffer[sdc_byte_addr];
-	sdc_byte_out_data <= out_q;
 end
+assign sdc_byte_out_data = out_q;
 
 assign rx = slow ? { 24'd0, rr[7:0] } : rr;
 
