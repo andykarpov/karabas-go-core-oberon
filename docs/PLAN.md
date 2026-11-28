@@ -64,7 +64,7 @@
 
 ## Фазы
 
-Одна ветка на фазу, слияние в локальный master в конце фазы.
+Одна ветка на фазу, PR в master в конце фазы.
 
 ### Ф0. Импорт, размер, модель памяти, загрузка в симуляции
 - Коммит импорта: `src/rtl/oberon/` — Verilog ETH без изменений + MousePM / VID60 / RISC5Top.OStation (образцы), `upstream/` — Oberon-исходники (BootLoad, Kernel, Input, Display), `prom.mem`, `SOURCE.txt` (URL, даты, md5).

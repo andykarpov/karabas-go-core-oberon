@@ -26,7 +26,7 @@ The rules of the other karabas-go cores apply: standard video timing with syncs 
 - Ask the user before every check on the board and before using the HDMI capture; ask before a firmware flash.
 - `karabas-go-modules` is shared with other sessions: change it only in a git worktree, PR there, then move the submodule.
 - Tests and sims run in seconds; longer runs only after asking. Start builds / sims with `job run "<name>" -- <cmd>`.
-- One branch per phase of `docs/PLAN.md`, merged into the local master at its end.
+- One branch per phase of `docs/PLAN.md`, one PR into master at its end.
 - Heavy builds: Mini G only while working on one feature, all boards for a release; map with cost table 2 first; `nice -n 19`, one build at a time.
 - No big disk images in git; test images locally in `~/Downloads/karabas-sd-oberon`.
 
