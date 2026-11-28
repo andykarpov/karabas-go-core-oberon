@@ -1,0 +1,45 @@
+Imported 2026-11-28, unchanged (content as downloaded; git may normalise CRLF).
+Licence of all files: ../LICENSE.ProjectOberon (Project Oberon, Revised Edition 2013,
+NW / JG / PR, ISC-like): keep that notice with every copy.
+
+Sources:
+  http://www.projectoberon.net/zip/RISC5Verilog.zip   -> src/rtl/oberon/*.v (except MousePM.v), prom.mem,
+                                                          upstream/spartan3/ (RISC5Top.v, RISC5.ucf, VID.v)
+      (its RISC5.v ... SPI.v, PS2.v, RISC5Top.v are byte-equal to
+       http://www.inf.ethz.ch/personal/wirth/ProjectOberon/SourcesVerilog/, 2026-11-28)
+  http://www.projectoberon.net/zip/OStationVerilog.zip -> src/rtl/oberon/MousePM.v (23.11.2018),
+                                                          upstream/ostation/ (top, ucf, README, prom.mem)
+  http://www.inf.ethz.ch/personal/wirth/ProjectOberon/Sources/{BootLoad,Kernel,Input,Display}.Mod.txt
+                                                       -> upstream/sources/
+  http://www.projectoberon.net/zip/RISCimg.zip (RISC.img, 268865536 bytes, FS at block 0x80002): not in git
+
+md5 (of the files as downloaded, CRLF, imported in b42d114; git stores LF and src/rtl/oberon is edited
+since, the changes marked karabas:):
+1567d6ea495b6dd452572751e96db2b2  src/rtl/oberon/Divider.v
+db4f1870ddf1f6f4ece1f595ac4d9744  src/rtl/oberon/FPAdder.v
+7b7725939f683bf0b8b0eef789281239  src/rtl/oberon/FPDivider.v
+897a65cb6562e081229e3ec3a8e921e2  src/rtl/oberon/FPMultiplier.v
+39cf862b66da789692d3ab3a4f87193a  src/rtl/oberon/LeftShifter.v
+44caeb92fca345e8faac6c3ef726e82d  src/rtl/oberon/MousePM.v
+9126bc43c25e5a161943220a037c92e9  src/rtl/oberon/Multiplier.v
+84b95d35c7fddada1309b866e120dc53  src/rtl/oberon/prom.mem
+15b22ae4e6295ad234b1d57c8cecda9f  src/rtl/oberon/PROM.v
+d9093a6320d7b30592e5cf3b4935f3a1  src/rtl/oberon/PS2.v
+8dba79c9a12131df6c76f863cbc06490  src/rtl/oberon/Registers.v
+6f506bac42da9c5ad234cea28af8c17b  src/rtl/oberon/RightShifter.v
+20bb836b0016255d69435e7669a1bc76  src/rtl/oberon/RISC5.v
+89571fac90ef9cf406112f162c622383  src/rtl/oberon/RS232R.v
+a83d433bb7b7a7fa4826da2809df051f  src/rtl/oberon/RS232T.v
+d6b7e1d8d5679ad9878dfd01bdf8ee79  src/rtl/oberon/SPI.v
+01225507743e55661071eb68ac2cd48d  src/rtl/oberon/VID60.v
+011d2676551063c3fdbe495571648354  upstream/ostation/prom.mem
+ccebdd8708335e1ab9bd06c94c3a3107  upstream/ostation/README
+af5fc92524f8e3c1d7130126c773105f  upstream/ostation/RISC5.OStation.ucf
+a7f2aab4037f4e3da59d6cde68b3f45a  upstream/ostation/RISC5Top.OStation.v
+a94240a59fa08d050edcbabb50c110a9  upstream/sources/BootLoad.Mod.txt
+6045fa309ddcdb3e587d923576bb5ace  upstream/sources/Display.Mod.txt
+840b106362d913758dbe0ecb4b166884  upstream/sources/Input.Mod.txt
+6a273d6c041cd92b1fc45ec2e1fb2ad7  upstream/sources/Kernel.Mod.txt
+bbc8ff72a23f2a1e03769663f6a6788b  upstream/spartan3/RISC5Top.v
+7f0e5df12628d7b489eeab551e1dda6a  upstream/spartan3/RISC5.ucf
+6e6f47cd201a2c7906c2a7ce9563b3aa  upstream/spartan3/VID.v
