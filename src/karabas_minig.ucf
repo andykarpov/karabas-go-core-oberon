@@ -256,7 +256,7 @@ TIMESPEC "TS_25_TO_65" = FROM "TG_CLK_25" TO "TG_CLK_65" 15 ns DATAPATHONLY;
 # PROM data, the reset, irq) are one clock (the default PERIOD).
 INST "soc/riscx/*" TNM = "TG_CPU";
 # cpu_rst changes only at the end of a clock with ce (obe_soc): the CPU takes it at the next ce
-INST "soc/cpu_rst" TNM = "TG_CPU";
+INST "soc/cpu_rst*" TNM = "TG_CPU";   # with the copies XST makes of it (cpu_rst_1)
 TIMESPEC "TS_CPU" = FROM "TG_CPU" TO FFS 21.5 ns;
 TIMESPEC "TS_CPU_R" = FROM "TG_CPU" TO RAMS 21.5 ns;
 TIMESPEC "TS_CPU_P" = FROM "TG_CPU" TO PADS 21.5 ns;

@@ -116,6 +116,12 @@
 ### Ф3. Все платы, релиз
 - Go / Mini через `mktops.py`, сборки, `.kg`, README (ru / en), релиз — по решению пользователя.
 
+**Ход Ф3 (2026-11-28, ветка `f3-boards`):**
+- `src/tools/mktops.py` (по образцу core-maximite): верхи и UCF Go / Mini из верха Mini G. Go: VGA 1024 × 768 (65 МГц), V_CLK = инвертированный clk_65 (ЦАП берёт пиксель посередине, заметка go-vclk-phase), RGB / синхры в IOB, ADC нет, FDC_* = 0, FLASH_CS_N = 1. Mini: HDMI, звук — сигма-дельта на clk_25, MCU_IO[3:0]. Обе: MIDI_CLK 12 МГц от DCM на clk_25.
+- Тайминг: Go — XST сделал копию `cpu_rst_1`, она выпала из TG_CPU → маска `soc/cpu_rst*`; Mini — путь `md_in` → флаги RISC5 не проходил на cost table 2 (−0,7 нс) → `MAP_T_mini = 3`. Итог: все ограничения выполнены на всех платах. Go 4 655 LUT (30 %, 44 % слайсов), Mini 6 400 LUT (42 %, 60 %), Mini G 6 334 LUT (42 %, 63 %).
+- Mini G — битстрим 26112801, проверенный на плате (правка маски в UCF его не касается: копий `cpu_rst` там нет). Go / Mini на плате не запускались.
+- README (en / ru), ассет релиза `oberon-disk.zip` (oberon.dsk 64 МБ + LICENSE.ProjectOberon, 183 КБ).
+
 ## Беклог (после v1)
 
 - Скорость: I-кэш в BRAM / 100 МГц / предвыборка.
