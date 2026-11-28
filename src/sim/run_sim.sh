@@ -12,7 +12,7 @@ if [ "$1" = "--model" ]; then MODEL=$2; shift 2; fi
 case $MODEL in
 	orig) P="-GCLK_KHZ=50000 -GRD_CLKS=2 -GWR_CLKS=2 -GELSE_CLKS=2"; K=50000;;
 	sram75) P="-GCLK_KHZ=75000 -GRD_CLKS=6 -GWR_CLKS=7 -GELSE_CLKS=3"; K=75000;;
-	soc) P=""; K=75000;;
+	soc) P="--savable"; K=75000;;
 	*) echo "unknown model $MODEL"; exit 2;;
 esac
 OBJ=sim/build/obj_$MODEL
