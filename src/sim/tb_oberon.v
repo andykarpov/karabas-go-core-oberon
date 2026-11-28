@@ -2,7 +2,7 @@
 `default_nettype none
 // Ф0 model: obe_soc on an ideal 32-bit RAM of 1 MB (the word read at once). A CPU clock (ce) takes
 // RD_CLKS clocks when it reads the RAM, WR_CLKS when it writes it, ELSE_CLKS otherwise (mem_need = 0).
-// The original: clk 50 MHz, 2 / 2 / 2 (the CPU at 25 MHz). The 16-bit SRAM at 75 MHz (PLAN.md): 5 / 7 / 2.
+// The original: clk 50 MHz, 2 / 2 / 2 (the CPU at 25 MHz). The 16-bit SRAM at 75 MHz (PLAN.md): 6 / 7 / 3.
 // The disk image is served by the C++ host (sim_oberon.cpp) on the kg_l2_img block port.
 module tb_oberon #(parameter CLK_KHZ = 50000, RD_CLKS = 2, WR_CLKS = 2, ELSE_CLKS = 2) (
 	input wire clk,

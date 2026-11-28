@@ -2,14 +2,15 @@
 # Ф0 model: build (once) and run tb_oberon. Run from src/:
 #   sim/run_sim.sh [--model orig|sram75] [sim_oberon options]
 # orig: the 25 MHz original on a 32-bit RAM (clk 50 MHz, every CPU clock 2 clk);
-# sram75: our 16-bit SRAM at 75 MHz (a CPU clock with a RAM read 5 clk, a write 7, else 2).
+# sram75: our 16-bit SRAM at 75 MHz as mm_sram (a CPU clock with a RAM read 6 clk: address, 2 + 2
+# halfwords, the word through the CPU; a write 7; else 3: PROM / I/O data a clock after the address).
 set -e
 cd "$(dirname "$0")/.."
 MODEL=orig
 if [ "$1" = "--model" ]; then MODEL=$2; shift 2; fi
 case $MODEL in
 	orig) P="-GCLK_KHZ=50000 -GRD_CLKS=2 -GWR_CLKS=2 -GELSE_CLKS=2"; K=50000;;
-	sram75) P="-GCLK_KHZ=75000 -GRD_CLKS=5 -GWR_CLKS=7 -GELSE_CLKS=2"; K=75000;;
+	sram75) P="-GCLK_KHZ=75000 -GRD_CLKS=6 -GWR_CLKS=7 -GELSE_CLKS=3"; K=75000;;
 	*) echo "unknown model $MODEL"; exit 2;;
 esac
 OBJ=sim/build/obj_$MODEL

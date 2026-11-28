@@ -13,7 +13,8 @@ Sources:
                                                        -> upstream/sources/
   http://www.projectoberon.net/zip/RISCimg.zip (RISC.img, 268865536 bytes, FS at block 0x80002): not in git
 
-md5:
+md5 (of the files as downloaded, CRLF, imported in b42d114; git stores LF and src/rtl/oberon is edited
+since, the changes marked karabas:):
 1567d6ea495b6dd452572751e96db2b2  src/rtl/oberon/Divider.v
 db4f1870ddf1f6f4ece1f595ac4d9744  src/rtl/oberon/FPAdder.v
 7b7725939f683bf0b8b0eef789281239  src/rtl/oberon/FPDivider.v
