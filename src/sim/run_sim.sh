@@ -1,0 +1,25 @@
+#!/bin/bash
+# Ф0 model: build (once) and run tb_oberon. Run from src/:
+#   sim/run_sim.sh [--model orig|sram75] [sim_oberon options]
+# orig: the 25 MHz original on a 32-bit RAM (clk 50 MHz, every CPU clock 2 clk);
+# sram75: our 16-bit SRAM at 75 MHz (a CPU clock with a RAM read 5 clk, a write 7, else 2).
+set -e
+cd "$(dirname "$0")/.."
+MODEL=orig
+if [ "$1" = "--model" ]; then MODEL=$2; shift 2; fi
+case $MODEL in
+	orig) P="-GCLK_KHZ=50000 -GRD_CLKS=2 -GWR_CLKS=2 -GELSE_CLKS=2"; K=50000;;
+	sram75) P="-GCLK_KHZ=75000 -GRD_CLKS=5 -GWR_CLKS=7 -GELSE_CLKS=2"; K=75000;;
+	*) echo "unknown model $MODEL"; exit 2;;
+esac
+OBJ=sim/build/obj_$MODEL
+SRC="sim/tb_oberon.v rtl/karabas/obe_soc.v rtl/karabas/obe_sd.v sim/models/RAM16X1D.v
+ rtl/oberon/RISC5.v rtl/oberon/Registers.v rtl/oberon/LeftShifter.v rtl/oberon/RightShifter.v
+ rtl/oberon/Multiplier.v rtl/oberon/Divider.v rtl/oberon/FPAdder.v rtl/oberon/FPMultiplier.v
+ rtl/oberon/FPDivider.v rtl/oberon/PROM.v"
+if [ ! -x $OBJ/Vtb_oberon ] || [ -n "$(find $SRC sim/sim_oberon.cpp -newer $OBJ/Vtb_oberon)" ]; then
+	verilator --cc --exe --build -O3 -j 3 --top-module tb_oberon $P -CFLAGS "-O2 -DCLK_KHZ=$K" -MAKEFLAGS OPT_FAST=-O2 \
+		-Wno-fatal -Wno-WIDTH -Wno-CASEINCOMPLETE -Wno-PINMISSING -Wno-MULTIDRIVEN \
+		-Mdir $OBJ $SRC $PWD/sim/sim_oberon.cpp > sim/build/verilator_$MODEL.log 2>&1 || { tail -30 sim/build/verilator_$MODEL.log; exit 1; }
+fi
+exec $OBJ/Vtb_oberon "$@"

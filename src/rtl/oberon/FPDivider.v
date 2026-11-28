@@ -1,7 +1,7 @@
 `timescale 1ns / 1ps   // NW 16.9.2016
 
 module FPDivider(
-    input clk, run,
+    input clk, ce,  /* karabas: ce */ run,
     input [31:0] x,
     input [31:0] y,
     output stall,
@@ -37,7 +37,7 @@ assign z = (xe == 0) ? 0 :
   (~e1[8]) ? {sign, e1[7:0], z1[23:1]} :
   (~e1[7]) ? {sign, 8'b11111111, z0[23:1]} : 0;  // NaN
 
-always @ (posedge(clk)) begin
+always @ (posedge(clk)) if (ce)  /* karabas: if (ce) */ begin
   R <= r1[23:0];
   Q <= {q0[24:0], ~d[24]};
   S <= run ? S+1 : 0;

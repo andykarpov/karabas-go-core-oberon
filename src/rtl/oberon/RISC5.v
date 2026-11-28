@@ -3,10 +3,12 @@
 
 module RISC5(
 input clk, rst, irq, stallX,
+input ce,  // karabas: clock enable of all registers (the 16-bit SRAM controller)
 input [31:0] inbus, codebus,
 output [23:0] adr,
 output rd, wr, ben,
-output [31:0] outbus);
+output [31:0] outbus,
+output mstall);  // karabas: a stall that needs no memory access (mul / div / fp)
 
 localparam StartAdr = 22'h3FF800;
 
@@ -45,26 +47,32 @@ wire ADD, SUB, MUL, DIV;
 wire FAD, FSB, FML, FDV;
 wire LDR, STR, BR, RTI;
 
-Registers regs (.clk(clk), .wr(regwr), .rno0(ira0), .rno1(irb),
+Registers regs (.clk(clk), .wr(regwr & ce),  // karabas: & ce
+   .rno0(ira0), .rno1(irb),
    .rno2(irc), .din(regmux), .dout0(A), .dout1(B), .dout2(C0));
 
-Multiplier mulUnit (.clk(clk), .run(MUL), .stall(stallM),
+Multiplier mulUnit (.clk(clk), .ce(ce), .run(MUL),  // karabas: ce
+   .stall(stallM),
    .u(~u), .x(B), .y(C1), .z(product));
 
-Divider divUnit (.clk(clk), .run(DIV), .stall(stallD),
+Divider divUnit (.clk(clk), .ce(ce), .run(DIV),  // karabas: ce
+   .stall(stallD),
    .u(~u), .x(B), .y(C1), .quot(quotient), .rem(remainder));
 
 LeftShifter LSUnit (.x(B), .y(lshout), .sc(C1[4:0]));
 
 RightShifter RSUnit(.x(B), .y(rshout), .sc(C1[4:0]), .md(IR[16]));
 
-FPAdder fpaddx (.clk(clk), .run(FAD|FSB), .u(u), .v(v), .stall(stallFA),
+FPAdder fpaddx (.clk(clk), .ce(ce), .run(FAD|FSB),  // karabas: ce
+   .u(u), .v(v), .stall(stallFA),
    .x(B), .y({FSB^C0[31], C0[30:0]}), .z(fsum));
 
-FPMultiplier fpmulx (.clk(clk), .run(FML), .stall(stallFM),
+FPMultiplier fpmulx (.clk(clk), .ce(ce), .run(FML),  // karabas: ce
+   .stall(stallFM),
    .x(B), .y(C0), .z(fprod));
 
-FPDivider fpdivx (.clk(clk), .run(FDV), .stall(stallFD),
+FPDivider fpdivx (.clk(clk), .ce(ce), .run(FDV),  // karabas: ce
+   .stall(stallFD),
    .x(B), .y(C0), .z(fquot));
 
 assign p = IR[31];
@@ -168,7 +176,9 @@ assign vv = RTI ? SPC[22] :
 assign stallL0 = (LDR|STR) & ~stallL1;
 assign stall = stallL0 | stallM | stallD | stallX | stallFA | stallFM | stallFD;
 
-always @ (posedge clk) begin
+assign mstall = stall & ~stallL0;  // karabas
+
+always @ (posedge clk) if (ce) begin  // karabas: if (ce)
   PC <= pcmux;
   IR <= stall ? IR : codebus;
   stallL1 <= stallX ? stallL1 : stallL0;
