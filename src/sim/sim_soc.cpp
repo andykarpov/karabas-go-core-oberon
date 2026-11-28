@@ -122,7 +122,7 @@ int main(int argc, char **argv) {
 	size_t fi = 0, vi = 0;
 	// video capture
 	std::vector<unsigned char> vbuf(1024 * 768);
-	int vx = 0, vy = -1, prev_vs = 1, prev_de = 0;
+	int vx = 0, vy = -1, prev_vs = 0, prev_de = 0;
 	bool vcap = false;
 	double end_ps = ms_end * 1e9;
 	if (!restore_fn.empty()) {
@@ -229,7 +229,7 @@ int main(int argc, char **argv) {
 			tps = next_pix; next_pix += PIX_PS / 2;
 			t->clk_pix = !t->clk_pix; t->eval();
 			if (t->clk_pix) {
-				if (prev_vs && !t->vs) {   // frame start
+				if (!prev_vs && t->vs) {   // frame start (vs high active)
 					if (vcap) {
 						char fn[512];
 						snprintf(fn, sizeof fn, "%s/video_%05.0f.pgm", out.c_str(), vframes[vi]);

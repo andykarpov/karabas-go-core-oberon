@@ -1,0 +1,52 @@
+{
+    "id": "oberon",
+    "name": "Project Oberon",
+    "build": "26112801",
+    "visible": true,
+    "type": "osd",
+    "order": 31,
+    "eeprom_bank": 255,
+    "rtc_mode": 0,
+    "roms": [],
+    "boards": {
+        "minig": {
+            "link": 2,
+            "build": "26112801",
+            "bitstream": "karabas_minig.bin"
+        }
+    },
+    "osd": [
+        {
+            "type": "F",
+            "name": "Disk",
+            "slot": 0,
+            "exts": [
+                "dsk"
+            ],
+            "dir": "/oberon",
+            "file": "/oberon/oberon.dsk"
+        },
+        {
+            "type": "T",
+            "name": "Cold reset",
+            "hotkey": "Menu+F12",
+            "index": 1
+        },
+        {
+            "type": "T",
+            "name": "Reset",
+            "hotkey": "F12",
+            "index": 0
+        },
+        {
+            "type": "S",
+            "name": "Display",
+            "options": [
+                "Normal",
+                "Inverse"
+            ],
+            "default": 0,
+            "index": 2
+        }
+    ]
+}

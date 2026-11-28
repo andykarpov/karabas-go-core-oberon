@@ -7,6 +7,7 @@
 module tb_oberon #(parameter CLK_KHZ = 50000, RD_CLKS = 2, WR_CLKS = 2, ELSE_CLKS = 2) (
 	input wire clk,
 	input wire reset,
+	input wire cold,
 	output wire [7:0] leds,
 	output wire uart_tx_wr,
 	output wire [7:0] uart_tx_data,
@@ -51,7 +52,7 @@ always @(posedge clk) if (ce && wr && mem_need) begin
 	endcase
 end
 
-obe_soc #(.CLK_KHZ(CLK_KHZ)) soc (.clk(clk), .ce(ce), .reset(reset),
+obe_soc #(.CLK_KHZ(CLK_KHZ)) soc (.clk(clk), .ce(ce), .reset(reset), .cold(cold),
 	.adr(adr), .rd(rd), .wr(wr), .ben(ben), .outbus(outbus), .ram_q(ram_q), .mem_need(mem_need),
 	.swi(8'd0), .btn(4'd0), .leds(leds),
 	.kbd_wr(kbd_wr), .kbd_data(kbd_data), .ms_x(ms_x), .ms_y(ms_y), .ms_btn(ms_btn),
