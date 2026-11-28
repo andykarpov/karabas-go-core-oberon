@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A Project Oberon (Wirth / Gutknecht, Revised Edition 2013) workstation core for the Karabas Go, Mini and Mini G boards (Xilinx Spartan-6 XC6SLX25, ISE 14.7, XST): the RISC5 CPU with FPU, 1 MB of RAM in the board's 16-bit SRAM, a 1024 x 768 @ 60 monochrome display, keyboard and 3-button mouse from the firmware, the Oberon file system in an image file on SD through the firmware, RS-232 on the USB CDC.
 
-Status: started 2026-11-28. Ф0 done (branch `f0-import`): ce in RISC5, `obe_soc` + `obe_sd`, the Verilator model boots the stock image to the desktop; speed with the 16-bit SRAM ~60 % (PLAN.md). Next Ф1. Docs, in Russian: `docs/PLAN.md` (survey, decisions, architecture, phases), `docs/BACKLOG.md`. Follow the phases; record a changed decision in PLAN.md. The repo is public (GitHub `andykarpov/karabas-go-core-oberon`, user 2026-11-28); our code is ISC (`LICENSE`).
+Status: started 2026-11-28. Ф0 done (branch `f0-import`): ce in RISC5, `obe_soc` + `obe_sd`, the Verilator model boots the stock image to the desktop; speed with the 16-bit SRAM ~60 % (PLAN.md). Ф1 done (branch `f1-sim`): obe_sram / obe_video / obe_input, the model through the 16-bit SRAM boots to the desktop (44 % of the original at 75 MHz; 100 MHz to try in Ф2), keyboard / mouse / file write checked on the desktop. Next Ф2 (Mini G top). Docs, in Russian: `docs/PLAN.md` (survey, decisions, architecture, phases), `docs/BACKLOG.md`. Follow the phases; record a changed decision in PLAN.md. The repo is public (GitHub `andykarpov/karabas-go-core-oberon`, user 2026-11-28); our code is ISC (`LICENSE`).
 
 Base: the Verilog and Oberon sources of people.inf.ethz.ch/wirth/ProjectOberon and projectoberon.net (`upstream/SOURCE.txt`), licence `LICENSE.ProjectOberon` (ISC-like: keep the notice in every copy). Imported files keep their content; changed lines are marked `karabas:`.
 
@@ -20,6 +20,8 @@ v1 runs the stock PROM and disk images unchanged: no change of the Oberon softwa
 - `src/rtl/karabas/`: `obe_soc.v` (RISC5Top without memory / video, ce domain), `obe_sd.v` (SD card at the SPI register level on the kg_l2_img block port).
 - `src/Makefile`: `make risc5-xst` / `soc-xst` (+ `-report`): XST of RISC5 alone / obe_soc.
 - `src/sim/`: `run_sim.sh [--model orig|sram75] --img <dsk> --ms N --frame-ms a,b --out dir` (Verilator, ~1.6 MHz; 1 s simulated ~35 s: ask before long runs), frames as PGM; `models/RAM16X1D.v` our own model. Images: `~/Downloads/karabas-sd-oberon/wirth-2018.dsk` (RISC.img without the first 0x80002 blocks).
+- `src/rtl/karabas/`: also `obe_sram.v` (the 16-bit SRAM, ce of the CPU, video line bursts), `obe_video.v` (1024 x 768 @ 60, line buffer), `obe_input.v` (firmware keyboard / mouse to the Oberon registers).
+- `src/sim/run_sim.sh --model soc` (tb_soc: the whole machine on an SRAM model, two clocks; `--save f@ms` / `--restore f` / `--script f` / `--pattern` / `--video-ms`), `run_checks.sh` (~5 s: sd, video), `run_desktop.sh` (~50 s from a snapshot of the booted desktop; the snapshot ~1.5 min, remade after a change of the model).
 - `upstream/`: Oberon sources used as the hardware contract (BootLoad, Kernel, Input, Display), the original tops / ucf: reference only.
 
 ## Rules of the core

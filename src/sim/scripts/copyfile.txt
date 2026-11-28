@@ -1,0 +1,13 @@
+# From the desktop snapshot (boot.sav, 1100 ms): caret into System.Log (left click below its text),
+# type a command, execute it with the middle button: keyboard, mouse and a file write on the disk.
+# Positions: Oberon coordinates (y 0 = bottom); System.Log = the top right viewer, x 640..1023.
+1102 frame before
+1105 move 700 667
+1112 btn l down
+1125 btn l up
+1135 type System.CopyFiles System.Tool => Test.Tool ~
+1420 frame typed
+1425 move 668 730
+1432 btn m down
+1450 btn m up
+1560 frame after

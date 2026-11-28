@@ -17,7 +17,8 @@
  Memory: the CPU address and controls are steady between two ce; ram_q must hold the word of adr[19:2]
  at the ce that ends the cycle (rd), a write (wr: outbus, ben = a byte, the lane adr[1:0]) is done by the
  controller during the cycle. mem_need: this CPU cycle uses the RAM (not a stall of mul / div / fp, not
- I/O, not a fetch from the PROM). The PROM answers one clk after its address: ce no sooner.
+ I/O, not a fetch from the PROM). The PROM and the I/O read data (io_q) are registers taking the
+ address every clock: the clock with ce must come at least one clock after the address is steady.
  reset (clk, active high) must last over a ce. The register file keeps its contents over a reset (as on
  the original board: a reset with LNK # 0 is the warm start of BootLoad = abort to the Oberon loop).
 */
@@ -75,7 +76,12 @@ wire rom = adr[23:14] == 10'h3FF;
 wire mstall, spiRdy;
 reg irq = 1'b0;
 
-RISC5 riscx (.clk(clk), .ce(ce), .rst(~reset), .irq(irq), .stallX(1'b0),
+// the reset of the CPU ends at a ce, so that the first CPU clock after it is a whole one (the PROM
+// answers a clock after its address)
+reg cpu_rst = 1'b1;
+always @(posedge clk) if (reset) cpu_rst <= 1'b1; else if (ce) cpu_rst <= 1'b0;
+
+RISC5 riscx (.clk(clk), .ce(ce), .rst(~cpu_rst), .irq(irq), .stallX(1'b0),
 	.rd(rd), .wr(wr), .ben(ben), .adr(adr), .codebus(codebus), .inbus(inbus),
 	.outbus(outbus), .mstall(mstall));
 
@@ -132,8 +138,9 @@ obe_sd sd (.clk(clk), .reset(reset),
 	.sdc_byte_in_strobe(sdc_byte_in_strobe), .sdc_byte_addr(sdc_byte_addr),
 	.sdc_byte_in_data(sdc_byte_in_data), .sdc_byte_out_data(sdc_byte_out_data));
 
-assign codebus = rom ? romout : ram_q;
-assign inbus = ~ioenb ? ram_q :
+// the I/O read data in a register (taken every clock: the CPU uses the one of the clock before its
+// ce, ucf: the address is steady by then), so no path from a clk register into the CPU in one clock
+wire [31:0] io_mux =
 	(iowadr == 4'd0) ? cnt1 :
 	(iowadr == 4'd1) ? { 20'd0, btn, swi } :
 	(iowadr == 4'd2) ? { 24'd0, uart_rx_data } :
@@ -143,5 +150,9 @@ assign inbus = ~ioenb ? ram_q :
 	(iowadr == 4'd6) ? { 3'd0, rdyKbd, dataMs } :
 	(iowadr == 4'd7) ? { 24'd0, dataKbd } :
 	(iowadr == 4'd9) ? { 24'd0, gpoc } : 32'd0;
+reg [31:0] io_q = 32'd0;
+always @(posedge clk) io_q <= io_mux;
+assign codebus = rom ? romout : ram_q;
+assign inbus = ~ioenb ? ram_q : io_q;
 
 endmodule
