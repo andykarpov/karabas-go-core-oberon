@@ -122,6 +122,8 @@
 - Mini G — битстрим 26112801, проверенный на плате (правка маски в UCF его не касается: копий `cpu_rst` там нет). Go / Mini на плате не запускались.
 - README (en / ru), ассет релиза `oberon-disk.zip` (oberon.dsk 64 МБ + LICENSE.ProjectOberon, 183 КБ).
 
+**Релиз 26112801 (2026-11-28, решение пользователя):** PR #4, GitHub release 26112801 (`oberon.kg`, `oberon-disk.zip`), karabas-go #78 (`cores.json`: `src/oberon.kg` из master, Sources в README en / ru), синхронизация e5da84b.
+
 ## Беклог (после v1)
 
 - Скорость: I-кэш в BRAM / 100 МГц / предвыборка.
