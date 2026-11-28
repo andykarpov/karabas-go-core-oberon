@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A Project Oberon (Wirth / Gutknecht, Revised Edition 2013) workstation core for the Karabas Go, Mini and Mini G boards (Xilinx Spartan-6 XC6SLX25, ISE 14.7, XST): the RISC5 CPU with FPU, 1 MB of RAM in the board's 16-bit SRAM, a 1024 x 768 @ 60 monochrome display, keyboard and 3-button mouse from the firmware, the Oberon file system in an image file on SD through the firmware, RS-232 on the USB CDC.
 
-Status: started 2026-11-28, Ф0 (branch `f0-import`). Docs, in Russian: `docs/PLAN.md` (survey, decisions, architecture, phases), `docs/BACKLOG.md`. Follow the phases; record a changed decision in PLAN.md. The repo is local; going public is the user's call.
+Status: started 2026-11-28, Ф0 (branch `f0-import`). Docs, in Russian: `docs/PLAN.md` (survey, decisions, architecture, phases), `docs/BACKLOG.md`. Follow the phases; record a changed decision in PLAN.md. The repo is public (GitHub `andykarpov/karabas-go-core-oberon`, user 2026-11-28); our code is ISC (`LICENSE`).
 
 Base: the Verilog and Oberon sources of people.inf.ethz.ch/wirth/ProjectOberon and projectoberon.net (`upstream/SOURCE.txt`), licence `LICENSE.ProjectOberon` (ISC-like: keep the notice in every copy). Imported files keep their content; changed lines are marked `karabas:`.
 
