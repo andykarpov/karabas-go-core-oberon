@@ -1,0 +1,35 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Overview
+
+A Project Oberon (Wirth / Gutknecht, Revised Edition 2013) workstation core for the Karabas Go, Mini and Mini G boards (Xilinx Spartan-6 XC6SLX25, ISE 14.7, XST): the RISC5 CPU with FPU, 1 MB of RAM in the board's 16-bit SRAM, a 1024 x 768 @ 60 monochrome display, keyboard and 3-button mouse from the firmware, the Oberon file system in an image file on SD through the firmware, RS-232 on the USB CDC.
+
+Status: started 2026-11-28, Ф0 (branch `f0-import`). Docs, in Russian: `docs/PLAN.md` (survey, decisions, architecture, phases), `docs/BACKLOG.md`. Follow the phases; record a changed decision in PLAN.md. The repo is local; going public is the user's call.
+
+Base: the Verilog and Oberon sources of people.inf.ethz.ch/wirth/ProjectOberon and projectoberon.net (`upstream/SOURCE.txt`), licence `LICENSE.ProjectOberon` (ISC-like: keep the notice in every copy). Imported files keep their content; changed lines are marked `karabas:`.
+
+Key design point (PLAN.md): RISC5 expects a 32-bit memory answering in the same clock; our SRAM is 16-bit. The CPU runs with a clock enable from the SRAM controller (all its registers gated by `ce`), not with `stallX` wait states (under stall the fetch address is not held).
+
+v1 runs the stock PROM and disk images unchanged: no change of the Oberon software in v1.
+
+## Layout
+
+- `src/rtl/oberon/`: imported RISC5 Verilog (ETH `SourcesVerilog` + OberonStation MousePM / VID60 / top as references), `prom.mem`.
+- `upstream/`: Oberon sources used as the hardware contract (BootLoad, Kernel, Input, Display), the original tops / ucf: reference only.
+
+## Rules of the core
+
+The rules of the other karabas-go cores apply: standard video timing with syncs always present, `FT_CLK_OUT` about 8 MHz on Mini / Mini G, Go `FDC_*` outputs 0 when unused, Mini / Mini G drive T3 (`FLASH_CS_N`) = 0, OSD switch index = item position unless `"index"`, an OSD value shows 10 characters at most, FL slots 0..7 only, Verilog-2001 for XST, imported code marked `karabas:`, F12 = reset.
+
+- Ask the user before every check on the board and before using the HDMI capture; ask before a firmware flash.
+- `karabas-go-modules` is shared with other sessions: change it only in a git worktree, PR there, then move the submodule.
+- Tests and sims run in seconds; longer runs only after asking. Start builds / sims with `job run "<name>" -- <cmd>`.
+- One branch per phase of `docs/PLAN.md`, merged into the local master at its end.
+- Heavy builds: Mini G only while working on one feature, all boards for a release; map with cost table 2 first; `nice -n 19`, one build at a time.
+- No big disk images in git; test images locally in `~/Downloads/karabas-sd-oberon`.
+
+## Memory
+
+The Claude Code memory of this repo is shared with all karabas-go repos: `~/.claude/projects/<this project>/memory` is a symlink to `../karabas-go-notes` (private repo `andykarpov/karabas-go-notes`, `link.sh` there makes the links). Its `MEMORY.md` is split by repo; commit and push it after every memory change. This core: `oberon-core.md`.
