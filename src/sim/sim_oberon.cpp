@@ -1,6 +1,7 @@
 // Ф0 host of tb_oberon: clock, reset, the disk image on the kg_l2_img block port, LEDs / RS-232 log,
 // frames of the display memory (1024 x 768 x 1 at 0E7F00H) as PGM.
-//   obj/Vtb_oberon --img disk.dsk [--ms N] [--frame-ms a,b,..] [--out dir] [--wr]
+//   obj/Vtb_oberon --img disk.dsk [--ms N] [--frame-ms a,b,..] [--out dir] [--wr] [--reset ms[:cold],..]
+// --reset: a reset of 0.1 ms at <ms> (warm: LNK kept, BootLoad does not load the disk; cold: LNK = 0)
 // --wr: write the image back (default: writes stay in memory, the file is not changed).
 #include "Vtb_oberon.h"
 #include "Vtb_oberon___024root.h"
@@ -23,12 +24,18 @@ int main(int argc, char **argv) {
 	double ms_end = 3000;
 	std::vector<double> frames;
 	bool wback = false;
+	std::vector<std::pair<double, bool>> resets;
 	for (int i = 1; i < argc; i++) {
 		std::string a = argv[i];
 		if (a == "--img" && i + 1 < argc) img = argv[++i];
 		else if (a == "--ms" && i + 1 < argc) ms_end = atof(argv[++i]);
 		else if (a == "--out" && i + 1 < argc) out = argv[++i];
 		else if (a == "--wr") wback = true;
+		else if (a == "--reset" && i + 1 < argc) {
+			char *s = argv[++i];
+			for (char *t = strtok(s, ","); t; t = strtok(nullptr, ","))
+				resets.push_back({atof(t), strstr(t, ":cold") != nullptr});
+		}
 		else if (a == "--frame-ms" && i + 1 < argc) {
 			char *s = argv[++i];
 			for (char *t = strtok(s, ","); t; t = strtok(nullptr, ",")) frames.push_back(atof(t));
@@ -59,6 +66,11 @@ int main(int argc, char **argv) {
 	std::string line;
 	while (cyc < end) {
 		if (cyc == 100) t->reset = 0;
+		for (auto &r : resets) {
+			uint64_t c0 = (uint64_t)(r.first * 1e-3 * CLK_HZ);
+			if (cyc == c0) { t->reset = 1; t->cold = r.second; printf("[%8.2f ms] %s reset\n", cyc / CLK_HZ * 1e3, r.second ? "cold" : "warm"); }
+			if (cyc == c0 + (uint64_t)(1e-4 * CLK_HZ)) { t->reset = 0; t->cold = 0; }
+		}
 		// inputs before the rising edge
 		t->sdc_byte_in_strobe = 0; t->sdc_done = 0;
 		switch (bs) {

@@ -20,7 +20,9 @@
  I/O, not a fetch from the PROM). The PROM and the I/O read data (io_q) are registers taking the
  address every clock: the clock with ce must come at least one clock after the address is steady.
  reset (clk, active high) must last over a ce. The register file keeps its contents over a reset (as on
- the original board: a reset with LNK # 0 is the warm start of BootLoad = abort to the Oberon loop).
+ the original board: a reset with LNK # 0 is the warm start of BootLoad = abort to the Oberon loop);
+ cold with reset writes 0 into R15 (LNK) during the reset: the cold start (the disk is loaded again).
+ After power-up the register file is 0 (the cold start).
 */
 module obe_soc #(
 	parameter CLK_KHZ = 75000,
@@ -29,6 +31,7 @@ module obe_soc #(
 	input wire clk,
 	input wire ce,
 	input wire reset,
+	input wire cold,            // with reset: a cold start (LNK = 0: BootLoad loads the disk again)
 	// memory
 	output wire [23:0] adr,
 	output wire rd,
@@ -81,7 +84,7 @@ reg irq = 1'b0;
 reg cpu_rst = 1'b1;
 always @(posedge clk) if (reset) cpu_rst <= 1'b1; else if (ce) cpu_rst <= 1'b0;
 
-RISC5 riscx (.clk(clk), .ce(ce), .rst(~cpu_rst), .irq(irq), .stallX(1'b0),
+RISC5 riscx (.clk(clk), .ce(ce), .cold(cold & cpu_rst), .rst(~cpu_rst), .irq(irq), .stallX(1'b0),
 	.rd(rd), .wr(wr), .ben(ben), .adr(adr), .codebus(codebus), .inbus(inbus),
 	.outbus(outbus), .mstall(mstall));
 

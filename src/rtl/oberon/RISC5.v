@@ -4,6 +4,7 @@
 module RISC5(
 input clk, rst, irq, stallX,
 input ce,  // karabas: clock enable of all registers (the 16-bit SRAM controller)
+input cold,  // karabas: with rst = 0: write 0 into R15 (LNK = 0: the cold start of BootLoad)
 input [31:0] inbus, codebus,
 output [23:0] adr,
 output rd, wr, ben,
@@ -47,9 +48,10 @@ wire ADD, SUB, MUL, DIV;
 wire FAD, FSB, FML, FDV;
 wire LDR, STR, BR, RTI;
 
-Registers regs (.clk(clk), .wr(regwr & ce),  // karabas: & ce
-   .rno0(ira0), .rno1(irb),
-   .rno2(irc), .din(regmux), .dout0(A), .dout1(B), .dout2(C0));
+Registers regs (.clk(clk), .wr(regwr & ce | cold & ~rst),  // karabas: & ce, cold
+   .rno0(cold & ~rst ? 4'd15 : ira0), .rno1(irb),  // karabas: cold
+   .rno2(irc), .din(cold & ~rst ? 32'd0 : regmux),  // karabas: cold
+   .dout0(A), .dout1(B), .dout2(C0));
 
 Multiplier mulUnit (.clk(clk), .ce(ce), .run(MUL),  // karabas: ce
    .stall(stallM),

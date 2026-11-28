@@ -16,7 +16,6 @@ module tb_soc (
 	input wire [7:0] ms_dx,
 	input wire [7:0] ms_dy,
 	input wire [7:0] ms_b,
-	output wire f12,
 	input wire sd_mounted,
 	output wire sdc_rd,
 	output wire sdc_wr,
@@ -67,9 +66,9 @@ wire [9:0] ms_x, ms_y;
 wire [2:0] ms_btn;
 obe_input input_ (.clk(clk), .reset(reset), .ps2_code(ps2_code), .ps2_wr(ps2_wr),
 	.ms_dx(ms_dx), .ms_dy(ms_dy), .ms_b(ms_b), .ms_wr(ms_wr),
-	.kbd_wr(kbd_wr), .kbd_data(kbd_data), .ms_x(ms_x), .ms_y(ms_y), .ms_btn(ms_btn), .f12(f12));
+	.kbd_wr(kbd_wr), .kbd_data(kbd_data), .ms_x(ms_x), .ms_y(ms_y), .ms_btn(ms_btn));
 
-obe_soc #(.CLK_KHZ(75000)) soc (.clk(clk), .ce(ce), .reset(reset),
+obe_soc #(.CLK_KHZ(75000)) soc (.clk(clk), .ce(ce), .reset(reset), .cold(1'b0),
 	.adr(adr), .rd(rd), .wr(wr), .ben(ben), .outbus(outbus), .ram_q(ram_q), .mem_need(mem_need),
 	.swi(8'd0), .btn(4'd0), .leds(leds),
 	.kbd_wr(kbd_wr), .kbd_data(kbd_data), .ms_x(ms_x), .ms_y(ms_y), .ms_btn(ms_btn),
