@@ -19,7 +19,7 @@ v1 runs the stock PROM and disk images unchanged: no change of the Oberon softwa
 - `src/rtl/oberon/`: imported RISC5 Verilog (ETH `SourcesVerilog` + OberonStation MousePM / VID60 / top as references), `prom.mem`.
 - `src/rtl/karabas/`: `obe_soc.v` (RISC5Top without memory / video, ce domain), `obe_sd.v` (SD card at the SPI register level on the kg_l2_img block port).
 - `src/Makefile`: `make risc5-xst` / `soc-xst` (+ `-report`): XST of RISC5 alone / obe_soc.
-- `src/sim/`: `run_sim.sh [--model orig|sram75] --img <dsk> --ms N --frame-ms a,b --out dir` (Verilator, ~1.6 MHz; 1 s simulated ~35 s: ask before long runs), frames as PGM; `models/RAM16X1D.v` our own model. Images: `~/Downloads/karabas-sd-oberon/wirth-2018.dsk` (RISC.img without the first 0x80002 blocks).
+- `src/sim/`: `run_sim.sh [--model orig|sram75] --img <dsk> --ms N --frame-ms a,b --out dir` (Verilator, ~1.6 MHz; 1 s simulated ~35 s: ask before long runs), frames as PGM; `models/RAM16X1D.v` our own model. Images: `~/Documents/Projects/Retrocomp/ZX-Spectrum/karabas-files/karabas-sd-oberon/wirth-2018.dsk` (RISC.img without the first 0x80002 blocks).
 - `src/rtl/karabas/`: also `obe_sram.v` (the 16-bit SRAM, ce of the CPU, video line bursts), `obe_video.v` (1024 x 768 @ 60, line buffer), `obe_input.v` (firmware keyboard / mouse to the Oberon registers).
 - `src/sim/run_sim.sh --model soc` (tb_soc: the whole machine on an SRAM model, two clocks; `--save f@ms` / `--restore f` / `--script f` / `--pattern` / `--video-ms`), `run_checks.sh` (~5 s: sd, video), `run_desktop.sh` (~50 s from a snapshot of the booted desktop; the snapshot ~1.5 min, remade after a change of the model).
 - `upstream/`: Oberon sources used as the hardware contract (BootLoad, Kernel, Input, Display), the original tops / ucf: reference only.
@@ -33,7 +33,7 @@ The rules of the other karabas-go cores apply: standard video timing with syncs 
 - Tests and sims run in seconds; longer runs only after asking. Start builds / sims with `job run "<name>" -- <cmd>`.
 - One branch per phase of `docs/PLAN.md`, one PR into master at its end.
 - Heavy builds: Mini G only while working on one feature, all boards for a release; map with cost table 2 first; `nice -n 19`, one build at a time.
-- No big disk images in git; test images locally in `~/Downloads/karabas-sd-oberon`.
+- No big disk images in git; test images locally in `~/Documents/Projects/Retrocomp/ZX-Spectrum/karabas-files/karabas-sd-oberon`.
 
 ## Memory
 

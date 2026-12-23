@@ -17,7 +17,7 @@ D=sim/build/checks
 sim/run_sim.sh --model soc --ms 55 --pattern --video-ms 22 --frame-ms 54 --out $D > $D/video.log
 python3 -I sim/check_video.py $D/video_00022.pgm $D/frame_00054.pgm
 echo "== reset"
-IMG=$HOME/Downloads/karabas-sd-oberon/wirth-2018.dsk
+IMG=$HOME/Documents/Projects/Retrocomp/ZX-Spectrum/karabas-files/karabas-sd-oberon/wirth-2018.dsk
 sim/run_sim.sh --model orig --img "$IMG" --ms 90 --reset 30,50:cold --out $D > $D/reset.log
 python3 -I - $D/reset.log <<'PY'
 import re, sys

@@ -3,10 +3,10 @@
 # of the booted desktop (made here if missing: ~1 min, again after any RTL change of the model), a left
 # click into System.Log, typing "System.CopyFiles System.Tool => Test.Tool ~", a middle click on it:
 # the keyboard, the mouse and a file written on the image (sim/scripts/copyfile.txt).
-# Run from src/: sim/run_desktop.sh [image]   (default ~/Downloads/karabas-sd-oberon/wirth-2018.dsk)
+# Run from src/: sim/run_desktop.sh [image]   (default ~/Documents/Projects/Retrocomp/ZX-Spectrum/karabas-files/karabas-sd-oberon/wirth-2018.dsk)
 set -e
 cd "$(dirname "$0")/.."
-IMG=${1:-$HOME/Downloads/karabas-sd-oberon/wirth-2018.dsk}
+IMG=${1:-$HOME/Documents/Projects/Retrocomp/ZX-Spectrum/karabas-files/karabas-sd-oberon/wirth-2018.dsk}
 D=sim/build/desk
 mkdir -p $D
 sim/run_sim.sh --model soc --ms 0 > /dev/null   # (re)build
